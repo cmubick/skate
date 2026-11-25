@@ -7,6 +7,9 @@
 //  `Run.stage` and `GameScene.stageForMarketing`), captured at one pixel per game
 //  pixel and blown up by a whole number, so every pixel stays crisp.
 //
+//  The Google Play screenshots and feature graphic for the Android version come
+//  from here too: the Android game draws the same pixels (its parity tests check).
+//
 //  Run it by launching a debug build in the simulator with `-marketing YES`. The
 //  PNGs land in the app's Documents/AppStore folder; `AppStore/make_assets.sh`
 //  does all of it and copies them into the repo.
@@ -46,6 +49,11 @@ enum Marketing {
     static let universal = Format(folder: "universal-5244x2950", width: 5244, height: 2950, scale: 28, captionRows: 0)
     /// The search results asset, 3:2.
     static let search = Format(folder: "search-3840x2560", width: 3840, height: 2560, scale: 24, captionRows: 0)
+    /// Google Play's screenshots, 16:9 (Play takes nothing wider than 2:1, so not the
+    /// iPhone ones). One set serves phones and both tablet sizes.
+    static let playScreenshots = Format(folder: "play-screenshots-1920x1080", width: 1920, height: 1080, scale: 8, captionRows: 33)
+    /// Google Play's feature graphic, the banner across the top of the store page.
+    static let playFeature = Format(folder: "play-feature-1024x500", width: 1024, height: 500, scale: 5, captionRows: 0)
     /// The in-app purchase review screenshot: the tip jar, as it looks on an iPhone.
     static let review = Format(folder: "iap-review-2556x1179", width: 2556, height: 1179, scale: 12, captionRows: 0)
 
@@ -184,7 +192,7 @@ enum Marketing {
             return
         }
 
-        for format in [iPhone61, iPhone69, iPad13] {
+        for format in [iPhone61, iPhone69, iPad13, playScreenshots] {
             for (index, shot) in screenshots.enumerated() {
                 await export(shot, format: format, host: host, to: out, file: "\(index + 1)-\(shot.name).png")
             }
@@ -192,6 +200,7 @@ enum Marketing {
         await export(keyArt(height: 15), format: header, host: host, to: out, file: "header.png")
         await export(keyArt(height: 21), format: universal, host: host, to: out, file: "universal.png")
         await export(keyArt(height: 17), format: search, host: host, to: out, file: "search.png")
+        await export(keyArt(height: 15), format: playFeature, host: host, to: out, file: "feature-graphic.png")
         await export(Shot(name: "tips", caption: nil, source: .menu(.tips(back: .title))), format: review,
                      host: host, to: out, file: "iap-review-tip-jar.png")
 
@@ -246,6 +255,7 @@ enum Marketing {
         }
         try? await Task.sleep(for: .milliseconds(200))
         view.isPaused = true
+        snapToWholePixels(scene)
 
         let crop = (scene as? GameScene)?.marketingVisibleRect ?? CGRect(origin: .zero, size: size)
         guard let raw = view.texture(from: scene, crop: crop)?.cgImage() else { return nil }
@@ -258,6 +268,27 @@ enum Marketing {
         context.interpolationQuality = .none
         context.draw(raw, in: CGRect(x: 0, y: 0, width: width, height: height))
         return context.makeImage()
+    }
+
+    /// Moves the camera and every picture onto whole game pixels. Centered text with
+    /// an odd width sits half a pixel off, which never shows on a device (a game pixel
+    /// is many screen pixels) but drops or doubles columns in a capture at one pixel
+    /// per game pixel ("KICKFLIP" came out as "KICKFLIF").
+    private static func snapToWholePixels(_ scene: SKScene) {
+        if let camera = scene.camera {
+            camera.position = CGPoint(x: camera.position.x.rounded(), y: camera.position.y.rounded())
+        }
+        scene.enumerateChildNodes(withName: "//*") { node, _ in
+            guard let sprite = node as? SKSpriteNode, let parent = sprite.parent, sprite.zRotation == 0 else { return }
+            let corner = scene.convert(CGPoint(x: sprite.frame.minX, y: sprite.frame.minY), from: parent)
+            let offset = CGPoint(x: corner.x.rounded() - corner.x, y: corner.y.rounded() - corner.y)
+            guard offset != CGPoint.zero else { return }
+            // The nudge in the parent's units (a parent may be scaled).
+            let origin = parent.convert(CGPoint.zero, from: scene)
+            let moved = parent.convert(offset, from: scene)
+            sprite.position.x += moved.x - origin.x
+            sprite.position.y += moved.y - origin.y
+        }
     }
 
     /// The caption band and its color.

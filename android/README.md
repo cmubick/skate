@@ -50,7 +50,7 @@ $ADB shell am start -n com.tuesdaygames.skate/.MainActivity --ez hideFPS true   
 $ADB shell am start -n com.tuesdaygames.skate/.MainActivity --ez unlocked true    # pretend the full game is owned
 ```
 
-Close the app first (`$ADB shell am force-stop com.tuesdaygames.skate`) or the one already running carries on. Debug builds show frames per second in the bottom right corner, as SpriteKit does on iOS. The iOS `-marketing` switch (App Store screenshots) has no Android version yet.
+Close the app first (`$ADB shell am force-stop com.tuesdaygames.skate`) or the one already running carries on. Debug builds show frames per second in the bottom right corner, as SpriteKit does on iOS. The Google Play icon, feature graphic and screenshots don't come from here: the iOS `-marketing` switch renders them with the App Store art (`AppStore/make_assets.sh`, into `AppStore/upload/Google Play/`), since the two games draw the same pixels.
 
 ## Tests
 
@@ -175,6 +175,5 @@ swift android/tools/icon/make_icons.swift /tmp/icon.png android/app/src/main/res
 ## Not done yet
 
 - **Play it on a real Android phone:** feel, haptics and sound latency can't be judged in the emulator.
-- **Google Play Console:** the app record, the three tip products, the store listing, screenshots and feature graphic, the data safety form and content rating. The iOS listing text in `AppStore/listing.md` is a starting point.
-- **Store screenshots from the game**, like the iOS `-marketing` switch.
+- **Google Play Console:** the app record, the three tip products, the store listing, the data safety form and content rating. The answers, text and graphics are in `AppStore/play-listing.md` and `AppStore/upload/Google Play/`.
 - Everything on the iOS to-do list (`BACKLOG.md`) applies here too, Game Center aside: its Android counterpart would be Google Play Games.

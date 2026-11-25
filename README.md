@@ -46,8 +46,8 @@ ID in `xcrun simctl launch`). They only work in debug builds:
 - `-hideFPS YES` turns the frame counter off, for clean screenshots.
 - `-level <spot id>` (say `-level waterfront`) opens straight on that spot.
 - `-fireworks YES` shows the all-goals fireworks on Downtown, without saving.
-- `-marketing YES` renders the App Store screenshots and art into the app's
-  Documents folder (`AppStore/make_assets.sh` does this for you).
+- `-marketing YES` renders the App Store and Google Play screenshots and art
+  into the app's Documents folder (`AppStore/make_assets.sh` does this for you).
 
 **Tips from Xcode:** the shared scheme's **Run > Options > StoreKit
 Configuration** points at `skateTests/Skate.storekit`. That's a local test store,
@@ -127,18 +127,21 @@ skate/
     Music.swift        Plays a spot's song: intro once, then the loop.
     Haptics.swift      Taps, thuds and the grind rumble (Core Haptics).
     Store.swift        In-app purchases (StoreKit 2).
-  Marketing.swift      Debug builds only: renders the App Store screenshots and art.
+  Marketing.swift      Debug builds only: renders the App Store and Google Play
+                       screenshots and art.
 skateTests/
   skateTests.swift     All the tests.
   Skate.storekit       The local StoreKit test store.
 AppStore/
   listing.md           Every App Store Connect field, ready to paste, and the
                        decisions still open.
+  play-listing.md      The same for the Google Play Console (Android).
   checklist.md         Step by step: support pages, app record, upload, submit.
   make_assets.sh       Re-renders the screenshots and art from the game.
   check_safe_areas.swift  Draws Apple's safe areas on the header and search art.
   make_tip_images.swift   Draws the three tips' 1024 x 1024 promotional images.
-  upload/              Everything to upload, a folder per App Store Connect section.
+  upload/              Everything to upload, a folder per App Store Connect section,
+                       and Google Play/ for the Play Console.
   ExportOptions.plist, UploadOptions.plist   Settings for exporting or uploading.
   icon/make_icon.swift Draws the app icon PNGs.
 docs/                  The support and privacy pages (GitHub Pages, from /docs).
@@ -221,8 +224,8 @@ buffer, and turned into an `SKTexture` with nearest-neighbour filtering.
 
   Both only have the characters they need. A missing character draws as `?`, so
   add a glyph when you use a new one; there's a test that checks the common ones.
-- **The app icon:** `swift AppStore/icon/make_icon.swift <out.png> light|dark|tinted`
-  draws it. Run it for each of the three files in
+- **The app icon:** `swift AppStore/icon/make_icon.swift <out.png> light|dark|tinted [size]`
+  draws it (1024 unless a size is given; Google Play's is 512). Run it for each of the three files in
   `skate/Assets.xcassets/AppIcon.appiconset`.
 
 To see a new piece of art without playing to it, write a throwaway test that
@@ -471,7 +474,8 @@ there at all.
 - **Screenshots and store art** come from the game itself: `AppStore/make_assets.sh`
   runs a debug build with `-marketing YES`, which stages moments in real spots
   (`Run.stage`, `GameScene.stageForMarketing`), captures them at one pixel per
-  game pixel and scales them up by whole numbers to Apple's exact sizes. Change
+  game pixel (snapped to whole pixels, or centered text drops columns) and scales
+  them up by whole numbers to Apple's and Google Play's exact sizes. Change
   shots or captions in `skate/Marketing.swift`. If the game's look changes,
   re-run it.
 - **The privacy manifest** (`skate/PrivacyInfo.xcprivacy`) declares UserDefaults

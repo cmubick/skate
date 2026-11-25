@@ -2,13 +2,16 @@ import AppKit
 import ImageIO
 
 // Draws the Skate app icon: the skater mid-ollie over a cone, in the game's own
-// pixel art and palette (from PixelArt.swift), on a 32 x 32 grid blown up to 1024.
-// usage: swift make_icon.swift <out.png> <light|dark|tinted>
+// pixel art and palette (from PixelArt.swift), on a 32 x 32 grid blown up to 1024,
+// or to another multiple of 32 (Google Play's icon is 512).
+// usage: swift make_icon.swift <out.png> <light|dark|tinted> [size]
 let args = CommandLine.arguments
 let out = args[1]
 let mode = args.count > 2 ? args[2] : "light"
+let size = args.count > 3 ? Int(args[3])! : 1024
 let grid = 32
-let cell = 1024 / grid
+precondition(size % grid == 0, "the size must be a multiple of \(grid)")
+let cell = size / grid
 
 func hex(_ value: UInt32) -> (UInt8, UInt8, UInt8) {
     (UInt8((value >> 16) & 0xFF), UInt8((value >> 8) & 0xFF), UInt8(value & 0xFF))
@@ -86,13 +89,13 @@ draw(["dd................dd", ".dddddddddddddddddd.", "...mmm........mmm...", ".
      ["d": 0x7C3C00, "m": 0x7C7C7C, "w": 0xFCFCFC])
 
 // Paint the grid at full size.
-let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024,
+let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size,
                            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
                            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
 NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 NSColor.black.setFill()
-NSRect(x: 0, y: 0, width: 1024, height: 1024).fill()
+NSRect(x: 0, y: 0, width: size, height: size).fill()
 for y in 0..<grid {
     for x in 0..<grid {
         guard let (r, g, b) = pixels[y][x] else { continue }
@@ -104,9 +107,9 @@ NSGraphicsContext.restoreGraphicsState()
 
 // App icons must be opaque.
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
-let opaque = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0,
+let opaque = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
                        space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
-opaque.draw(rep.cgImage!, in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+opaque.draw(rep.cgImage!, in: CGRect(x: 0, y: 0, width: size, height: size))
 let destination = CGImageDestinationCreateWithURL(URL(fileURLWithPath: out) as CFURL, "public.png" as CFString, 1, nil)!
 CGImageDestinationAddImage(destination, opaque.makeImage()!, nil)
 CGImageDestinationFinalize(destination)

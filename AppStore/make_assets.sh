@@ -1,7 +1,8 @@
 #!/bin/zsh
 # Renders the App Store screenshots and artwork from the game itself and copies
 # them into AppStore/upload, in a folder per App Store Connect section, along
-# with the tips' promotional images. Needs Xcode and a simulator.
+# with the tips' promotional images. Google Play's graphics for the Android
+# version go in AppStore/upload/Google Play. Needs Xcode and a simulator.
 #
 #   AppStore/make_assets.sh [simulator name or id]
 #
@@ -38,7 +39,7 @@ SRC="$DATA/Documents/AppStore"
 # Everything to upload, in folders named after App Store Connect's sections.
 UP="AppStore/upload"
 mkdir -p "$UP"
-rm -rf "$UP/Screenshots iPhone 6.1in" "$UP/Screenshots iPhone 6.9in" "$UP/Screenshots iPad 13in" "$UP/Header and Search Results" "$UP/In-App Purchases"
+rm -rf "$UP/Screenshots iPhone 6.1in" "$UP/Screenshots iPhone 6.9in" "$UP/Screenshots iPad 13in" "$UP/Header and Search Results" "$UP/In-App Purchases" "$UP/Google Play"
 cp -R "$SRC/iphone-6.1in-2556x1179" "$UP/Screenshots iPhone 6.1in"
 cp -R "$SRC/iphone-6.9in-2868x1320" "$UP/Screenshots iPhone 6.9in"
 cp -R "$SRC/ipad-13in-2752x2064" "$UP/Screenshots iPad 13in"
@@ -49,4 +50,11 @@ cp "$SRC/universal-5244x2950/universal.png" "$UP/Header and Search Results/unive
 cp "$SRC/iap-review-2556x1179/iap-review-tip-jar.png" "$UP/In-App Purchases/review-screenshot-all-tips.png"
 # The tips' promotional images aren't from the game: they're drawn by their own script.
 swift AppStore/make_tip_images.swift "$UP/In-App Purchases"
+# Google Play (Grow → Store presence → Main store listing). One set of screenshots
+# for phones and 7" and 10" tablets; the 512 x 512 icon is the iOS one, smaller.
+PLAY="$UP/Google Play"
+mkdir -p "$PLAY"
+cp -R "$SRC/play-screenshots-1920x1080" "$PLAY/Screenshots"
+cp "$SRC/play-feature-1024x500/feature-graphic.png" "$PLAY/feature-graphic.png"
+swift AppStore/icon/make_icon.swift "$PLAY/icon-512.png" light 512
 echo "Done: $UP"
