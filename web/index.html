@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="description" content="An 8-bit, one-thumb skateboarding side-scroller by Tuesday Games. Space and the arrow keys, or swipes." />
+    <title>Skate: Tuesday Games</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Skate. Space to ollie, arrow keys to change lanes and flip, Escape to pause."></canvas>
+    <!-- Measures the safe area (the notch and home bar on phones). -->
+    <div id="safe-area" aria-hidden="true"></div>
+    <div id="rotate" role="status">
+      <p>TURN YOUR PHONE<br />SIDEWAYS TO SKATE</p>
+    </div>
+    <noscript><p class="noscript">Skate needs JavaScript to run.</p></noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

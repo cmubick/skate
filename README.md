@@ -1,7 +1,7 @@
 # Skate
 
-An 8-bit, one-thumb skateboarding side-scroller for iPhone, iPad and Android,
-set in Portland, Oregon. Made by Tuesday Games.
+An 8-bit, one-thumb skateboarding side-scroller for iPhone, iPad, Android and
+the web, set in Portland, Oregon. Made by Tuesday Games.
 
 You roll automatically from left to right down a street with three lanes. Tap to
 ollie, hold for a higher one, swipe to change lanes and to flip, grind rails and
@@ -11,7 +11,8 @@ letters, and work through each spot's goals.
 - **App Store:** live since 2026-11-24 as "Skate: Tuesday Games",
   <https://apps.apple.com/app/id6838565677> (Apple ID 6838565677).
 - **Platform:** iOS and iPadOS 16 and later, landscape only. The Android version
-  is in `android/` (see [Android](#android)).
+  is in `android/` (see [Android](#android)) and the browser version in `web/`
+  (see [Web](#web)).
 - **Engine:** Apple's **SpriteKit** inside a small **UIKit** app. No other game
   engine and no third-party code: no Swift packages, no CocoaPods.
 - **Language:** Swift. Tests use **Swift Testing**, not XCTest.
@@ -78,6 +79,31 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 (the files have the same names), then run `sh android/tools/parity/make_fixtures.sh`
 and the Android tests. If a picture, sound, song or rule now differs between the two,
 the parity tests say which.
+
+---
+
+## Web
+
+The browser version lives in `web/`: TypeScript, built with Vite and tested with
+Vitest, ported file for file from the Android port (rules, art, sound and scenes
+under the same names). It plays and looks the same as the apps: its tests check every
+picture, sound, song and a scripted run on every spot against the same Swift
+fingerprints the Android tests use. On a computer it's played with **Space** (the
+thumb: ollie, grab, hop off; hold for more) and the **arrow keys** (the swipes), with
+Escape to pause; on a phone or tablet, with taps and swipes as in the apps. There
+are no purchases on the web. **`web/README.md` has everything else.**
+
+```sh
+cd web
+npm install      # once
+npm run dev      # http://localhost:5180
+npm test         # all the web tests
+npm run build    # a static site in web/dist/
+```
+
+**Changing the game:** make the change on iOS, then in the Kotlin and the TypeScript
+(the files have the same names), then run `sh android/tools/parity/make_fixtures.sh`
+and both platforms' tests.
 
 ---
 
@@ -495,8 +521,8 @@ there at all.
   `UI/` or the scenes.
 - **Tests:** add a test for any rule you change. Run the whole suite before
   committing.
-- **Android:** make every change in `android/` too, and keep the parity tests
-  passing (see [Android](#android)).
+- **Android and web:** make every change in `android/` and `web/` too, and keep
+  the parity tests passing (see [Android](#android) and [Web](#web)).
 - **Tuning:** put feel numbers in `Tuning.swift`, not inline.
 - **Decisions:** write new design decisions into `BACKLOG.md` as you make them.
 - **Keep this README current.** Update the sections a change affects (layout,
